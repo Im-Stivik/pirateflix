@@ -1,0 +1,7 @@
+CREATE TABLE episodes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    show_id TEXT NOT NULL REFERENCES media_items(id) ON DELETE CASCADE,
+    season_number INTEGER,
+    EPISODE_NUMBER INTEGER,
+    title TEXT
+);
