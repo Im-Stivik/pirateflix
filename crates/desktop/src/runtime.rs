@@ -9,5 +9,5 @@ pub fn init(rt: Runtime, app: Arc<App>) {
     let _ = RT.set(rt);
     let _ = APP.set(app);
 }
-pub fn rt() -> &'static Runtime { RT.get().expect("runtime not initialised") }
-pub fn app() -> Arc<App> { APP.get().expect("app not initialised").clone() }
+// pub fn rt() -> &'static Runtime { RT.get().expect("runtime not initialised") }
+// pub fn app() -> Arc<App> { APP.get().expect("app not initialised").clone() }

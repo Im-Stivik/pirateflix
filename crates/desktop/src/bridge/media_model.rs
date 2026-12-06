@@ -1,9 +1,6 @@
 use core::pin::Pin;
 use cxx_qt_lib::QString;
 
-use crate::runtime;
-use cxx_qt::Threading;
-
 #[cxx_qt::bridge]
 pub mod qobject {
     unsafe extern "C++" {
