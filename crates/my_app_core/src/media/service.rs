@@ -1,5 +1,5 @@
 use sqlx::Error;
-use crate::media::model::{MediaBaseView, FullMediaView, AddMediaRequest};
+use crate::media::model::{MediaBaseView, FullMediaView, AddMovieRequest, AddSeriesRequest};
 use crate::media::repository::MediaRepository;
 
 #[derive(Clone)]
@@ -27,14 +27,28 @@ impl MediaService {
             media.file_path = Option::from(file_object.unwrap().unwrap().file_path);
         }
 
+        else if media.media_type.clone() == "series" {
+            let episodes = self.repo.get_episodes_for_series(media.id).await.unwrap();
+            media.episodes = Option::from(episodes)
+        }
+
         Option::from(media)
     }
 
-    pub async fn add_media(&self, req: AddMediaRequest) -> FullMediaView {
-        let new_media = self.repo.add_media(req.media_type, req.title).await.unwrap();
+    pub async fn add_movie(&self, req: AddMovieRequest) -> FullMediaView {
+        let new_media = self.repo.add_media("movie".to_string(), req.title).await.unwrap();
 
-        if new_media.media_type == "movie" {
-            self.repo.add_path_for_movie(new_media.id, req.file_path.unwrap()).await
+        self.repo.add_path_for_media(new_media.id, None, req.file_path).await;
+
+        self.get_by_id(new_media.id).await.unwrap()
+    }
+
+    pub async fn add_series(&self, req: AddSeriesRequest) -> FullMediaView {
+        let new_media = self.repo.add_media("series".to_string(), req.title).await.unwrap();
+
+        for episode in req.episodes {
+            let episode_result = self.repo.add_episode_for_series(new_media.id, episode.episode_number, episode.season_number, episode.title).await.unwrap();
+            self.repo.add_path_for_media(new_media.id, Option::from(episode_result.id), episode.file_path).await
         }
 
         self.get_by_id(new_media.id).await.unwrap()

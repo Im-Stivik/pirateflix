@@ -13,11 +13,43 @@ pub struct MediaItem {
     rating: Option<f32>,
 }
 
+#[derive(Debug, Clone, sqlx::FromRow, Serialize)]
+pub struct EpisodeItem {
+    pub id: i32,
+    show_id: i32,
+    season_number: i32,
+    episode_number: i32,
+    title: String,
+}
+
+#[derive(Debug, Clone, sqlx::FromRow, Serialize)]
+pub struct EpisodeItemWithPath {
+    pub id: i32,
+    show_id: i32,
+    season_number: i32,
+    episode_number: i32,
+    title: String,
+    file_path: String,
+}
+
 #[derive(Debug, Clone, sqlx::FromRow, Deserialize)]
-pub struct AddMediaRequest {
-    pub media_type: String,
+pub struct AddMovieRequest {
     pub title: String,
-    pub file_path: Option<String>
+    pub file_path: String
+}
+
+#[derive(Debug, Clone, sqlx::FromRow, Deserialize)]
+pub struct AddEpisodeSubRequest {
+    pub title: String,
+    pub episode_number: i32,
+    pub season_number: i32,
+    pub file_path: String,
+}
+
+#[derive(Debug, Clone, sqlx::FromRow, Deserialize)]
+pub struct AddSeriesRequest {
+    pub title: String,
+    pub episodes: Vec<AddEpisodeSubRequest>
 }
 
 #[derive(Debug, Serialize)]
@@ -52,6 +84,7 @@ pub struct FullMediaView {
     release_year: Option<i32>,
     rating: Option<f32>,
     pub file_path: Option<String>,
+    pub episodes: Option<Vec<EpisodeItemWithPath>>,
 }
 
 impl From<MediaItem> for FullMediaView {
@@ -67,6 +100,7 @@ impl From<MediaItem> for FullMediaView {
             release_year: m.release_year,
             rating: m.rating,
             file_path: None,
+            episodes: None,
         }
     }
 }

@@ -15,3 +15,4 @@ Cargo.lock
 .idea/vcs.xml
 .idea/pirateflix.iml
 .idea/modules.xml
+my_app_db
